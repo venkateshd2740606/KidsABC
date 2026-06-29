@@ -52,7 +52,7 @@ object KidsABCGenerator {
             entry = entry,
             quizOptions = quiz.options,
             quizCorrectIndex = quiz.correctIndex,
-            quizPrompt = "Which letter does ${entry.englishWord} start with?",
+            quizPrompt = entry.quizPrompt(com.kidsabc.domain.model.LearningLanguage.ENGLISH),
             isTutorial = isTutorial,
             isEndless = isEndless,
             isReview = isReview

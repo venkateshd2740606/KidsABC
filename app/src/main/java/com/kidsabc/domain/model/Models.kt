@@ -64,6 +64,13 @@ enum class P2PSessionState {
 
 enum class LearningStepMode { LEARN, TRACE, QUIZ }
 
+enum class LearningLanguage(val displayName: String) {
+    ENGLISH("English"),
+    HINDI("हिंदी"),
+    TELUGU("తెలుగు"),
+    TAMIL("தமிழ்")
+}
+
 enum class PuzzleArchetype(val title: String, val description: String) {
     ARCHITECT("The Architect", "You plan ahead and learn steadily."),
     SPRINTER("The Sprinter", "You move quickly through lessons."),
@@ -113,9 +120,33 @@ data class AlphabetEntry(
     val letter: Char,
     val englishWord: String,
     val hindiWord: String,
+    val teluguWord: String,
+    val tamilWord: String,
     val emoji: String,
     val quizDistractors: List<Char>
-)
+) {
+    fun wordFor(language: LearningLanguage): String = when (language) {
+        LearningLanguage.ENGLISH -> englishWord
+        LearningLanguage.HINDI -> hindiWord
+        LearningLanguage.TELUGU -> teluguWord
+        LearningLanguage.TAMIL -> tamilWord
+    }
+
+    fun secondaryWord(language: LearningLanguage): String = when (language) {
+        LearningLanguage.ENGLISH -> hindiWord
+        else -> englishWord
+    }
+
+    fun quizPrompt(language: LearningLanguage): String {
+        val word = wordFor(language)
+        return when (language) {
+            LearningLanguage.ENGLISH -> "Which letter does $word start with?"
+            LearningLanguage.HINDI -> "$word किस अक्षर से शुरू होता है?"
+            LearningLanguage.TELUGU -> "$word ఏ అక్షరంతో మొదలవుతుంది?"
+            LearningLanguage.TAMIL -> "$word எந்த எழுத்திலிருந்து தொடங்குகிறது?"
+        }
+    }
+}
 
 data class KidsABCLevel(
     val id: Long = 0,
@@ -249,6 +280,7 @@ data class UserPreferences(
     val analyticsEnabled: Boolean = true,
     val personalizedAds: Boolean = false,
     val language: String = "system",
+    val learningLanguage: LearningLanguage = LearningLanguage.ENGLISH,
     val unlockedThemes: Set<String> = setOf(AppTheme.SYSTEM.name, AppTheme.LIGHT.name, AppTheme.DARK.name)
 )
 

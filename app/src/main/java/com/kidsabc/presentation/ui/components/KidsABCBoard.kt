@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kidsabc.R
 import com.kidsabc.domain.model.KidsABCGame
+import com.kidsabc.domain.model.LearningLanguage
 import com.kidsabc.domain.model.LearningStepMode
 
 private val cardColors = listOf(
@@ -53,6 +54,7 @@ private val cardColors = listOf(
 @Composable
 fun KidsABCBoard(
     game: KidsABCGame,
+    learningLanguage: LearningLanguage,
     reducedMotion: Boolean,
     onNextStep: () -> Unit,
     onQuizAnswer: (Int) -> Unit,
@@ -87,9 +89,9 @@ fun KidsABCBoard(
         )
 
         when (step) {
-            LearningStepMode.LEARN -> LearnStep(game, cardColor)
+            LearningStepMode.LEARN -> LearnStep(game, cardColor, learningLanguage)
             LearningStepMode.TRACE -> TraceStep(game, cardColor, onTracePoint, onCompleteTrace)
-            LearningStepMode.QUIZ -> QuizStep(game, cardColor, onQuizAnswer)
+            LearningStepMode.QUIZ -> QuizStep(game, cardColor, learningLanguage, onQuizAnswer)
         }
 
         if (step != LearningStepMode.QUIZ && (step != LearningStepMode.TRACE || game.traceCompleted)) {
@@ -117,7 +119,7 @@ fun KidsABCBoard(
 }
 
 @Composable
-private fun LearnStep(game: KidsABCGame, cardColor: Color) {
+private fun LearnStep(game: KidsABCGame, cardColor: Color, learningLanguage: LearningLanguage) {
     val entry = game.level.entry
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -138,16 +140,16 @@ private fun LearnStep(game: KidsABCGame, cardColor: Color) {
             )
             Text(text = entry.emoji, fontSize = 64.sp)
             Text(
-                text = entry.englishWord,
+                text = entry.wordFor(learningLanguage),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = entry.hindiWord,
-                fontSize = 28.sp,
+                text = entry.secondaryWord(learningLanguage),
+                fontSize = 22.sp,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
             )
         }
     }
@@ -229,7 +231,12 @@ private fun TraceStep(
 }
 
 @Composable
-private fun QuizStep(game: KidsABCGame, cardColor: Color, onQuizAnswer: (Int) -> Unit) {
+private fun QuizStep(
+    game: KidsABCGame,
+    cardColor: Color,
+    learningLanguage: LearningLanguage,
+    onQuizAnswer: (Int) -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = stringResource(R.string.quiz_mode_title),
@@ -246,7 +253,7 @@ private fun QuizStep(game: KidsABCGame, cardColor: Color, onQuizAnswer: (Int) ->
             Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(game.level.entry.emoji, fontSize = 48.sp)
                 Text(
-                    game.level.quizPrompt,
+                    game.level.entry.quizPrompt(learningLanguage),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center
