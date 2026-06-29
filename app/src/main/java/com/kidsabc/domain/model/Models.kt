@@ -68,7 +68,9 @@ enum class LearningLanguage(val displayName: String) {
     ENGLISH("English"),
     HINDI("हिंदी"),
     TELUGU("తెలుగు"),
-    TAMIL("தமிழ்")
+    TAMIL("தமிழ்"),
+    KANNADA("ಕನ್ನಡ"),
+    MALAYALAM("മലയാളം")
 }
 
 enum class PuzzleArchetype(val title: String, val description: String) {
@@ -122,6 +124,8 @@ data class AlphabetEntry(
     val hindiWord: String,
     val teluguWord: String,
     val tamilWord: String,
+    val kannadaWord: String,
+    val malayalamWord: String,
     val emoji: String,
     val quizDistractors: List<Char>
 ) {
@@ -130,6 +134,8 @@ data class AlphabetEntry(
         LearningLanguage.HINDI -> hindiWord
         LearningLanguage.TELUGU -> teluguWord
         LearningLanguage.TAMIL -> tamilWord
+        LearningLanguage.KANNADA -> kannadaWord
+        LearningLanguage.MALAYALAM -> malayalamWord
     }
 
     fun secondaryWord(language: LearningLanguage): String = when (language) {
@@ -144,6 +150,8 @@ data class AlphabetEntry(
             LearningLanguage.HINDI -> "$word किस अक्षर से शुरू होता है?"
             LearningLanguage.TELUGU -> "$word ఏ అక్షరంతో మొదలవుతుంది?"
             LearningLanguage.TAMIL -> "$word எந்த எழுத்திலிருந்து தொடங்குகிறது?"
+            LearningLanguage.KANNADA -> "$word ಯಾವ ಅಕ್ಷರದಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ?"
+            LearningLanguage.MALAYALAM -> "$word ഏത് അക്ഷരത്തിൽ ആരംഭിക്കുന്നു?"
         }
     }
 }
